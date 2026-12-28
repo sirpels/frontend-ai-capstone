@@ -1,0 +1,193 @@
+/* Reusable UI pieces: buttons, text links, product cards, placeholder notes. */
+
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 11rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.75rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Cream on terracotta-deep: 5.8:1 */
+.button--primary {
+  background: var(--color-terracotta-deep);
+  color: var(--color-cream);
+}
+
+.button--primary:hover {
+  background: var(--color-cocoa);
+}
+
+.button--secondary {
+  border-color: var(--color-cocoa);
+  color: var(--color-cocoa);
+}
+
+.button--secondary:hover {
+  background: var(--color-cocoa);
+  color: var(--color-cream);
+}
+
+/* Cocoa on gold: 6.5:1. The order button on dark backgrounds (the order
+   panel), where terracotta-deep would barely stand out from cocoa. */
+.button--gold {
+  background: var(--color-gold);
+  color: var(--color-cocoa);
+}
+
+.button--gold:hover {
+  background: var(--color-cream);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-terracotta-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* Decorative arrow, hidden from screen readers by the empty alt text. */
+.text-link::after {
+  content: "→";
+  content: "→" / "";
+  transition: transform 0.2s ease;
+}
+
+.text-link:hover::after {
+  transform: translateX(3px);
+}
+
+/* On beige, terracotta-deep falls below 4.5:1, so links use cocoa. */
+.section--beige .text-link {
+  color: var(--color-cocoa);
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Clips the image, so any zoom or drift stays inside its frame. */
+.product-card__media {
+  overflow: hidden;
+}
+
+/* <picture> only chooses the file (AVIF or WebP); it takes no part in layout,
+   so the image sizes exactly as it would without it. */
+.product-card__media > picture {
+  display: contents;
+}
+
+.product-card__image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.product-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1.5rem;
+}
+
+.product-card__category {
+  color: var(--color-cocoa-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.product-card__title {
+  font-size: 1.375rem;
+}
+
+.product-card__description {
+  flex: 1;
+  margin-bottom: 0.5rem;
+  color: var(--color-cocoa-soft);
+}
+
+/* Product cards sit on cream, so their links can use terracotta-deep. */
+.section--beige .product-card .text-link {
+  color: var(--color-terracotta-deep);
+}
+
+/* Dark call-to-action panel (OrderPanel). */
+.order-panel {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  justify-items: start;
+  padding: clamp(2rem, 5vw, 3.5rem);
+  border-radius: var(--radius-lg);
+  background: var(--color-cocoa);
+  color: var(--color-beige);
+}
+
+.order-panel :focus-visible {
+  outline-color: var(--color-gold);
+}
+
+.order-panel__title {
+  color: var(--color-cream);
+  font-size: clamp(1.75rem, 2vw + 1rem, 2.25rem);
+}
+
+.order-panel__text {
+  margin-top: 0.5rem;
+  font-size: 1.0625rem;
+}
+
+/* Same button behaviour as the hero: full width on phones, natural width
+   (at least 11rem) once there is room. */
+.order-panel .button {
+  justify-self: stretch;
+}
+
+@media (min-width: 30rem) {
+  .order-panel .button {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 48rem) {
+  .order-panel {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.placeholder-note {
+  max-width: 40rem;
+  margin-top: 2rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px dashed var(--color-terracotta);
+  border-radius: var(--radius-md);
+  color: var(--color-cocoa-soft);
+}

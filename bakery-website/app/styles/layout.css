@@ -1,0 +1,257 @@
+/* Page structure: container, sections, header and footer. */
+
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container-max));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--section-space);
+}
+
+.section--beige {
+  background: var(--color-beige);
+}
+
+/* Small uppercase label above headings, with a decorative rule. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  color: var(--color-terracotta-deep);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  /* If a label wraps on a narrow phone, split it evenly. */
+  text-wrap: balance;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 2rem;
+  height: 1px;
+  background: var(--color-terracotta);
+}
+
+/* terracotta-deep is below 4.5:1 on beige, so labels switch to cocoa there. */
+.section--beige .eyebrow {
+  color: var(--color-cocoa);
+}
+
+.section-title {
+  font-size: clamp(2rem, 3.5vw + 1rem, 3rem);
+}
+
+.section-heading {
+  max-width: 40rem;
+}
+
+.section-heading__intro {
+  margin-top: 1rem;
+  color: var(--color-cocoa-soft);
+  font-size: 1.0625rem;
+}
+
+/* Header */
+
+.site-header {
+  border-bottom: 1px solid var(--color-beige);
+  background: var(--color-cream);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding-block: 1rem 0.25rem;
+}
+
+.site-header__brand {
+  text-decoration: none;
+}
+
+.wordmark {
+  font-family: var(--font-heading);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.wordmark__amp {
+  color: var(--color-terracotta);
+  font-weight: 400;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 clamp(0.75rem, 4vw, 2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav__link {
+  display: inline-block;
+  padding: 0.625rem 0.25rem;
+  border-bottom: 2px solid transparent;
+  color: var(--color-cocoa-soft);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.site-nav__link:hover {
+  color: var(--color-cocoa);
+  border-color: var(--color-beige);
+}
+
+.site-nav__link[aria-current="page"] {
+  color: var(--color-cocoa);
+  border-color: var(--color-terracotta);
+}
+
+@media (min-width: 48rem) {
+  .site-header__inner {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-block: 1.25rem;
+  }
+}
+
+/* Page intro (pages still to be designed) */
+
+.page-intro {
+  padding-block: clamp(3.5rem, 9vw, 6rem);
+}
+
+.page-intro__title {
+  font-size: clamp(2.5rem, 5vw + 1rem, 4rem);
+}
+
+.page-intro__text {
+  max-width: 36rem;
+  margin-top: 1.25rem;
+  color: var(--color-cocoa-soft);
+  font-size: 1.125rem;
+}
+
+/* Closing call-to-action block at the end of a page. */
+.page-cta {
+  padding-bottom: var(--section-space);
+}
+
+/* Footer */
+
+.site-footer {
+  padding-top: clamp(3.5rem, 8vw, 5rem);
+  background: var(--color-cocoa);
+  color: var(--color-beige);
+  font-size: 0.9375rem;
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--color-gold);
+}
+
+.site-footer .wordmark {
+  color: var(--color-cream);
+}
+
+.site-footer .wordmark__amp {
+  color: var(--color-gold);
+}
+
+.site-footer__grid {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.site-footer__tagline {
+  max-width: 18rem;
+  margin-top: 0.75rem;
+}
+
+.site-footer__heading {
+  margin-bottom: 1rem;
+  color: var(--color-gold);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.site-footer__list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer a {
+  color: var(--color-cream);
+  text-decoration-color: rgb(213 166 107 / 0.5);
+  text-underline-offset: 0.2em;
+}
+
+.site-footer a:hover {
+  text-decoration-color: var(--color-gold);
+}
+
+.site-footer__details {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.site-footer__details dt {
+  color: var(--color-cream);
+  font-weight: 600;
+}
+
+.site-footer__details dd {
+  margin: 0;
+}
+
+/* Unconfirmed details. Readable on light backgrounds by default
+   (cocoa-soft: 6.8:1 on cream, 4.9:1 on beige); muted beige in the footer. */
+.is-placeholder {
+  color: var(--color-cocoa-soft);
+}
+
+.site-footer .is-placeholder {
+  color: var(--color-beige-muted);
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-top: 3rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid rgb(233 216 197 / 0.15);
+  color: var(--color-beige-muted);
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 40rem) {
+  .site-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .site-footer__grid {
+    grid-template-columns: 1.4fr 1fr 1.3fr 1fr;
+  }
+}
