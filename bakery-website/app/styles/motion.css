@@ -1,0 +1,127 @@
+/* Shared motion: easing, scroll reveals, word reveals and pointer tilt.
+
+   How scroll reveals work
+   useScrollReveal sets data-reveal-state on [data-reveal] elements that start
+   below the fold: "pending" (hidden, waiting) and then "shown" (in view).
+   Children marked .reveal-item, and the words of a SplitText heading, follow
+   in order using --item. Without JavaScript, or with reduced motion, no state
+   is set and everything is simply visible.
+
+   Reveals use the individual translate, scale and rotate properties and
+   opacity, leaving `transform` free for hover effects, so the two never
+   fight over the same property. */
+
+:root {
+  /* Long, soft deceleration: quick to start, gentle to settle. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --reveal-duration: 1.1s;
+  /* Gap between items revealed in sequence, and between words. */
+  --item-step: 0.11s;
+  --word-step: 0.055s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ----- Containers ----- */
+
+  [data-reveal-state="pending"] {
+    opacity: 0;
+    translate: var(--reveal-x, 0) var(--reveal-y, 2rem);
+  }
+
+  [data-reveal-state="shown"] {
+    transition:
+      opacity calc(var(--reveal-duration) * 0.8) var(--ease-out),
+      translate var(--reveal-duration) var(--ease-out),
+      scale var(--reveal-duration) var(--ease-out),
+      rotate var(--reveal-duration) var(--ease-out);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+
+  /* "text": the container stays put; only its children animate. */
+  [data-reveal="text"][data-reveal-state="pending"] {
+    opacity: 1;
+    translate: none;
+  }
+
+  [data-reveal="scale"] {
+    --reveal-y: 1.5rem;
+  }
+
+  [data-reveal="scale"][data-reveal-state="pending"] {
+    scale: 0.95;
+  }
+
+  /* ----- Items revealed in sequence ----- */
+
+  [data-reveal-state="pending"] .reveal-item {
+    opacity: 0;
+    translate: 0 1.1rem;
+  }
+
+  [data-reveal-state="shown"] .reveal-item {
+    transition:
+      opacity 0.9s var(--ease-out),
+      translate 1s var(--ease-out);
+    transition-delay: calc(var(--reveal-delay, 0s) + var(--item, 0) * var(--item-step));
+  }
+
+  /* An eyebrow's rule draws across as its label fades in. */
+  .eyebrow::before {
+    transform-origin: left center;
+  }
+
+  [data-reveal-state="pending"] .eyebrow::before {
+    scale: 0 1;
+  }
+
+  [data-reveal-state="shown"] .eyebrow::before {
+    transition: scale 1s var(--ease-out);
+    transition-delay: calc(var(--reveal-delay, 0s) + var(--item, 0) * var(--item-step) + 0.1s);
+  }
+
+  /* ----- Word reveals (SplitText) -----
+     Each word rises out of its own clipping box. The padding gives tall
+     letters and descenders room, and the negative margins cancel it, so the
+     words take exactly the same space as plain text. */
+
+  .split-word {
+    display: inline-block;
+    overflow: clip;
+    padding-block: 0.12em 0.2em;
+    margin-block: -0.12em -0.2em;
+    vertical-align: top;
+  }
+
+  .split-word__inner {
+    display: inline-block;
+  }
+
+  [data-reveal-state="pending"] .split-word__inner {
+    opacity: 0;
+    translate: 0 115%;
+  }
+
+  [data-reveal-state="shown"] .split-word__inner {
+    transition:
+      opacity 0.7s var(--ease-out),
+      translate 1.1s var(--ease-out);
+    transition-delay: calc(
+      var(--reveal-delay, 0s) + var(--item, 0) * var(--item-step) + var(--word, 0) * var(--word-step)
+    );
+  }
+}
+
+/* ----- Pointer tilt (mouse and trackpad only) -----
+   usePointerTilt sets --tilt-x and --tilt-y (-1 to 1). The transition
+   smooths the pointer's movement, so the element follows it softly. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  [data-tilt] {
+    transform:
+      perspective(var(--tilt-perspective, 1000px))
+      rotateX(calc(var(--tilt-y, 0) * var(--tilt-max, 3deg) * -1))
+      rotateY(calc(var(--tilt-x, 0) * var(--tilt-max, 3deg)))
+      translate3d(0, var(--tilt-lift, 0px), 0);
+    transition: transform 0.7s var(--ease-out);
+  }
+}
