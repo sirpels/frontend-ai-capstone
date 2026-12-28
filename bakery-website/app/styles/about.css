@@ -1,0 +1,103 @@
+/* About page. Mobile first. */
+
+.about-banner {
+  display: block;
+  margin-top: clamp(2.5rem, 6vw, 3.5rem);
+}
+
+.about-banner__image {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+@media (min-width: 48rem) {
+  .about-banner__image {
+    aspect-ratio: 12 / 5;
+  }
+}
+
+/* Approach: three short pillars on cream cards. */
+
+.pillars {
+  display: grid;
+  gap: 1.5rem;
+  margin: clamp(2.5rem, 6vw, 3.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pillar {
+  padding: clamp(1.75rem, 4vw, 2.25rem);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  box-shadow: var(--shadow-soft);
+}
+
+.pillar::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-bottom: 1.25rem;
+  background: var(--color-terracotta);
+}
+
+.pillar__title {
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+}
+
+.pillar p {
+  color: var(--color-cocoa-soft);
+}
+
+@media (min-width: 48rem) {
+  .pillars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Craft: text beside a portrait photo from tablet width up. */
+
+.about-split {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: center;
+}
+
+.about-split__body {
+  display: grid;
+  gap: 1rem;
+  max-width: 36rem;
+  margin-top: 1.5rem;
+  color: var(--color-cocoa-soft);
+  font-size: 1.0625rem;
+}
+
+.about-split__link {
+  margin-top: 1.75rem;
+}
+
+.about-split__media {
+  justify-self: center;
+  width: min(100%, 28rem);
+}
+
+.about-split__image {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+@media (min-width: 48rem) {
+  .about-split {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .about-split__media {
+    justify-self: end;
+  }
+}

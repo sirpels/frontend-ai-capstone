@@ -1,0 +1,201 @@
+/* Menu page. Mobile first. */
+
+.menu-note {
+  margin-top: 1rem;
+  color: var(--color-terracotta-deep);
+  font-weight: 500;
+}
+
+/* Sticky category links. Nothing is ever clipped: a 2 × 2 grid on the
+   smallest phones, a single row from 375px up. */
+.category-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-block: 1px solid var(--color-beige);
+  background: var(--color-cream);
+}
+
+.category-nav__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.625rem 0;
+  list-style: none;
+}
+
+.category-nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-beige);
+  border-radius: 999px;
+  color: var(--color-cocoa);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.category-nav__link:hover {
+  border-color: var(--color-terracotta);
+  background: var(--color-beige);
+}
+
+.category-nav__link:focus-visible {
+  outline-offset: 1px;
+}
+
+@media (min-width: 23.4375rem) {
+  .category-nav__list {
+    display: flex;
+    gap: 0.25rem;
+  }
+}
+
+@media (min-width: 30rem) {
+  .category-nav__list {
+    gap: 0.5rem;
+  }
+
+  .category-nav__link {
+    padding-inline: 1rem;
+  }
+}
+
+/* Category sections */
+
+.menu-sections {
+  padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(2rem, 5vw, 3rem);
+}
+
+.menu-section {
+  /* Leaves room for the sticky category bar when jumping to a section. */
+  scroll-margin-top: 5rem;
+}
+
+.menu-section__inner {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: clamp(2rem, 5vw, 3rem);
+}
+
+.menu-section + .menu-section .menu-section__inner {
+  border-top: 1px solid var(--color-beige);
+}
+
+.menu-section__title {
+  font-size: clamp(1.75rem, 2.5vw + 1rem, 2.5rem);
+}
+
+.menu-section__description {
+  max-width: 24rem;
+  margin-top: 0.5rem;
+  color: var(--color-cocoa-soft);
+}
+
+.menu-section__items {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 56rem) {
+  .menu-section__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 3rem;
+    align-items: start;
+  }
+}
+
+/* Menu item: a small photo beside the text, so the list stays compact.
+   Smallest phones (below 30rem): the photo sits beside the name only, and the
+   description and link use the full card width. The body wrapper has no
+   meaning of its own, so display: contents lets its children join the grid. */
+
+.menu-item {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid var(--color-beige);
+  border-radius: var(--radius-md);
+}
+
+.menu-item__image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0.75rem;
+}
+
+.menu-item__body {
+  display: contents;
+}
+
+.menu-item__description,
+.menu-item .text-link {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+@media (min-width: 30rem) {
+  .menu-item {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .menu-item__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+  }
+}
+
+.menu-item__name {
+  font-size: 1.25rem;
+}
+
+.menu-item__description {
+  color: var(--color-cocoa-soft);
+  font-size: 0.9375rem;
+}
+
+.menu-item .text-link {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 48rem) {
+  .menu-item {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: center;
+    padding: 1rem;
+  }
+
+  .menu-item__image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .menu-item__name {
+    font-size: 1.5rem;
+  }
+
+  .menu-item__description {
+    font-size: 1rem;
+  }
+}
+
+.menu-placeholder {
+  margin: 0 0 clamp(2.5rem, 6vw, 3.5rem);
+}
