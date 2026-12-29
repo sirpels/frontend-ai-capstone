@@ -7,14 +7,6 @@
    build on it. */
 @import "./motion.css";
 
-/* Headings split into words (SplitText) keep one box per word in every
-   mode. With motion, motion.css already makes each word an inline-block;
-   doing the same without motion means a heading measures, and so wraps
-   (text-wrap: balance), exactly the same either way. */
-.about-page .split-word {
-  display: inline-block;
-}
-
 .about-banner {
   display: block;
   margin-top: clamp(2.5rem, 6vw, 3.5rem);
@@ -133,9 +125,9 @@
 /* ==========================================================================
    Motion
    The About page's own motion, scoped to .about-page. It builds on the
-   shared reveal system in motion.css, at a slower, more patient pace than
-   the homepage: things rise gently, like proving dough, and the craft photo
-   is unveiled. Only when the visitor has not asked for reduced motion, and
+   shared reveal system in motion.css (which also animates the page intro),
+   at a slightly more patient pace than the other pages: things rise gently,
+   like proving dough, and the craft photo is unveiled. Only when the visitor has not asked for reduced motion, and
    only transform, the individual translate / scale properties and opacity
    are animated, so the browser never has to re-layout.
    The keyframes are defined at the end of this file with an about- prefix,
@@ -144,29 +136,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .about-page {
-    --reveal-duration: 1.3s;
-    --item-step: 0.13s;
-    --word-step: 0.065s;
-  }
-
-  /* ----- Intro (pure CSS, from first paint, never waits for JS) -----
-     eyebrow → heading words → intro text. Readable within about 1.3s. */
-
-  .about-page .page-intro .eyebrow {
-    animation: about-fade 0.9s var(--ease-out) both;
-  }
-
-  .about-page .page-intro .eyebrow::before {
-    animation: about-draw 1.1s var(--ease-out) 0.1s both;
-  }
-
-  .about-page .page-intro .split-word__inner {
-    animation: about-word-rise 1.2s var(--ease-out) both;
-    animation-delay: calc(0.15s + var(--word) * 0.08s);
-  }
-
-  .about-page .page-intro__text {
-    animation: about-rise 1.1s var(--ease-out) 0.7s both;
+    --reveal-duration: 0.9s;
+    --item-duration: 0.75s;
+    --word-duration: 0.8s;
+    --item-step: 0.09s;
+    --word-step: 0.045s;
   }
 
   /* The banner is the page's main content (LCP), so it is visible from the
@@ -178,7 +152,7 @@
   }
 
   .about-page .about-banner__image {
-    animation: about-settle 2.6s var(--ease-out) 0.05s backwards;
+    animation: about-settle 1.8s var(--ease-out) 0.05s backwards;
   }
 
   /* ----- Values: "rise" -----
@@ -214,7 +188,7 @@
 
   .about-page .pillar[data-reveal-state="shown"]::before {
     transition:
-      scale 1s var(--ease-out) calc(var(--reveal-delay, 0s) + 0.3s),
+      scale 0.7s var(--ease-out) calc(var(--reveal-delay, 0s) + 0.2s),
       transform 0.5s var(--ease-out);
   }
 
@@ -225,16 +199,16 @@
 
   .about-page .pillar[data-reveal-state="shown"] > * {
     transition:
-      opacity 0.9s var(--ease-out),
-      translate 1s var(--ease-out);
+      opacity calc(var(--item-duration) * 0.9) var(--ease-out),
+      translate var(--item-duration) var(--ease-out);
   }
 
   .about-page .pillar[data-reveal-state="shown"] > :first-child {
-    transition-delay: calc(var(--reveal-delay, 0s) + 0.4s);
+    transition-delay: calc(var(--reveal-delay, 0s) + 0.27s);
   }
 
   .about-page .pillar[data-reveal-state="shown"] > :last-child {
-    transition-delay: calc(var(--reveal-delay, 0s) + 0.52s);
+    transition-delay: calc(var(--reveal-delay, 0s) + 0.36s);
   }
 
   /* ----- Craft photo: "unveil" -----
@@ -263,7 +237,7 @@
   .about-page .about-split__image {
     scale: var(--parallax-scale, 1);
     transition:
-      scale 2s var(--ease-out),
+      scale 1.4s var(--ease-out),
       transform 0.8s var(--ease-out);
   }
 
@@ -284,49 +258,23 @@
     transform: scaleY(0);
     visibility: hidden;
     transition:
-      transform 1.4s var(--ease-in-out) 0.15s,
-      visibility 0s linear 1.55s;
+      transform 1s var(--ease-in-out) 0.1s,
+      visibility 0s linear 1.1s;
   }
 
-  /* ----- Closing panel -----
-     The panel scales up gently (motion.css), its heading words rise, then
-     the supporting text and finally the button. */
-
-  .about-page .page-cta .order-panel__title {
-    --item: 1;
-  }
-
-  .about-page .page-cta[data-reveal-state="shown"] .order-panel__text {
-    transition:
-      opacity 0.9s var(--ease-out) 0.45s,
-      translate 1s var(--ease-out) 0.45s;
-  }
-
-  .about-page .page-cta[data-reveal-state="shown"] .order-panel > .button {
-    transition:
-      opacity 0.9s var(--ease-out) 0.6s,
-      translate 1s var(--ease-out) 0.6s,
-      background-color 0.2s ease,
-      color 0.2s ease,
-      border-color 0.2s ease;
-  }
-
-  .about-page .page-cta[data-reveal-state="pending"] .order-panel__text,
-  .about-page .page-cta[data-reveal-state="pending"] .order-panel > .button {
-    opacity: 0;
-    translate: 0 0.75rem;
-  }
+  /* The closing panel scales up gently; its heading, text and button
+     follow (motion.css). */
 }
 
 /* Side by side, the value cards follow one another. Stacked on phones,
    each reveals as it scrolls in, so it needs no extra delay. */
 @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
   .about-page .pillar:nth-child(2) {
-    --reveal-delay: 0.14s;
+    --reveal-delay: 0.1s;
   }
 
   .about-page .pillar:nth-child(3) {
-    --reveal-delay: 0.28s;
+    --reveal-delay: 0.2s;
   }
 }
 
@@ -393,7 +341,7 @@
     .about-page .about-banner__image {
       scale: 1.08;
       animation:
-        about-settle 2.6s var(--ease-out) 0.05s backwards,
+        about-settle 1.8s var(--ease-out) 0.05s backwards,
         about-drift-banner linear both;
       animation-timeline: auto, scroll(root);
       animation-range: normal, 0 100vh;
@@ -413,32 +361,6 @@
 }
 
 /* ----- Keyframes ----- */
-
-@keyframes about-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes about-rise {
-  from {
-    opacity: 0;
-    translate: 0 1rem;
-  }
-}
-
-@keyframes about-word-rise {
-  from {
-    opacity: 0;
-    translate: 0 115%;
-  }
-}
-
-@keyframes about-draw {
-  from {
-    scale: 0 1;
-  }
-}
 
 @keyframes about-settle {
   from {

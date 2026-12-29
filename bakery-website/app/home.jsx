@@ -14,8 +14,10 @@ import "./styles/motion.css";
 import "./styles/home.css";
 
 // Rendered widths of the hero and welcome images at each layout, so the
-// browser can pick the smallest file that stays sharp.
-const HERO_SIZES = "(min-width: 80rem) 34rem, (min-width: 48rem) 43vw, (min-width: 30rem) 30rem, 100vw";
+// browser can pick the smallest file that stays sharp. Small phones: the
+// full width less the 1.25rem gutters.
+const HERO_SIZES =
+  "(min-width: 80rem) 34rem, (min-width: 48rem) 43vw, (min-width: 30rem) 30rem, calc(100vw - 2.5rem)";
 const WELCOME_SIZES = "(min-width: 56rem) 34rem, 92vw";
 
 export function meta() {
@@ -35,8 +37,8 @@ export function meta() {
 // - reveal-item with --item: children that follow one another in order.
 // - --reveal-delay: staggers sibling groups, such as the cards.
 // - data-tilt: pointer depth effect on mouse and trackpad.
-// - data-replay: the hero's CSS entrance (text, photo) replays when it comes
-//   back into view.
+// - data-replay: the hero's CSS entrance (text, photo, buttons) replays when
+//   it comes back into view.
 export default function Home() {
   const { hero, welcome, featured, ordering } = homeContent;
   const pageRef = useRef(null);
@@ -62,12 +64,6 @@ export default function Home() {
               </span>
             </h1>
             <p className="hero__intro">{hero.intro}</p>
-            <div className="button-group">
-              <OrderLink />
-              <Link className="button button--secondary" to="/menu">
-                View the menu
-              </Link>
-            </div>
           </div>
 
           <div className="hero__media">
@@ -104,6 +100,15 @@ export default function Home() {
                 ))}
               </div>
             </div>
+          </div>
+
+          {/* After the photo in the source, so phones show text, photo, then
+              buttons. Side by side, the grid places them under the text. */}
+          <div className="button-group hero__actions" data-replay="hero-actions">
+            <OrderLink />
+            <Link className="button button--secondary" to="/menu">
+              View the menu
+            </Link>
           </div>
         </div>
       </section>
@@ -177,7 +182,7 @@ export default function Home() {
                 key={product.id}
                 className="featured__item"
                 data-reveal="card"
-                style={{ "--reveal-delay": `${index * 120}ms` }}
+                style={{ "--reveal-delay": `${index * 90}ms` }}
               >
                 <ProductCard product={product} />
               </li>
@@ -203,7 +208,7 @@ export default function Home() {
                 key={step.title}
                 className="ordering__step"
                 data-reveal="draw"
-                style={{ "--reveal-delay": `${index * 160}ms` }}
+                style={{ "--reveal-delay": `${index * 110}ms` }}
               >
                 <h3 className="ordering__step-title">{step.title}</h3>
                 <p>{step.text}</p>

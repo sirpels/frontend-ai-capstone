@@ -1,4 +1,5 @@
-/* Shared motion: easing, scroll reveals, word reveals and pointer tilt.
+/* Shared motion: timing, scroll reveals, word reveals, page intros, the
+   order panel sequence and pointer tilt. Used by every page.
 
    How scroll reveals work
    useScrollReveal sets data-reveal-state on [data-reveal] elements:
@@ -9,6 +10,11 @@
    in order using --item. Without JavaScript, or with reduced motion, no state
    is set and everything is simply visible.
 
+   Content that is already on screen when the page loads is never hidden by
+   the script (that would make it flash). It gets a CSS entrance from the
+   first paint instead: the page intro, and any [data-reveal] block without a
+   state (see "Already in view").
+
    Reveals use the individual translate, scale and rotate properties and
    opacity, leaving `transform` free for hover effects, so the two never
    fight over the same property. */
@@ -17,10 +23,21 @@
   /* Long, soft deceleration: quick to start, gentle to settle. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --reveal-duration: 1.1s;
+
+  /* Durations. A page may slow these slightly (About does). */
+  --reveal-duration: 0.8s; /* blocks: cards, panels, image boxes */
+  --item-duration: 0.7s; /* text items that follow one another */
+  --word-duration: 0.75s; /* heading words */
+
   /* Gap between items revealed in sequence, and between words. */
-  --item-step: 0.11s;
-  --word-step: 0.055s;
+  --item-step: 0.075s;
+  --word-step: 0.04s;
+}
+
+/* SplitText words keep one box each in every mode, so a heading measures,
+   and wraps (text-wrap: balance), the same with or without motion. */
+.split-word {
+  display: inline-block;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -54,32 +71,29 @@
     scale: 0.95;
   }
 
+  /* ----- Already in view -----
+     A block that is on screen when the page loads has no state, so it rises
+     in from the first paint, just after the page intro (and in order, with
+     --reveal-delay). Below the fold the script sets a state straight away,
+     which removes this animation before it is ever seen. */
+
+  [data-reveal]:not([data-reveal-state]) {
+    animation: motion-rise var(--reveal-duration) var(--ease-out) backwards;
+    animation-delay: calc(0.3s + var(--reveal-delay, 0s));
+  }
+
   /* ----- Items revealed in sequence ----- */
 
   [data-reveal-state="pending"] .reveal-item {
     opacity: 0;
-    translate: 0 1.1rem;
+    translate: 0 1rem;
   }
 
   [data-reveal-state="shown"] .reveal-item {
     transition:
-      opacity 0.9s var(--ease-out),
-      translate 1s var(--ease-out);
+      opacity calc(var(--item-duration) * 0.9) var(--ease-out),
+      translate var(--item-duration) var(--ease-out);
     transition-delay: calc(var(--reveal-delay, 0s) + var(--item, 0) * var(--item-step));
-  }
-
-  /* An eyebrow's rule draws across as its label fades in. */
-  .eyebrow::before {
-    transform-origin: left center;
-  }
-
-  [data-reveal-state="pending"] .eyebrow::before {
-    scale: 0 1;
-  }
-
-  [data-reveal-state="shown"] .eyebrow::before {
-    transition: scale 1s var(--ease-out);
-    transition-delay: calc(var(--reveal-delay, 0s) + var(--item, 0) * var(--item-step) + 0.1s);
   }
 
   /* ----- Word reveals (SplitText) -----
@@ -88,7 +102,6 @@
      words take exactly the same space as plain text. */
 
   .split-word {
-    display: inline-block;
     overflow: clip;
     padding-block: 0.12em 0.2em;
     margin-block: -0.12em -0.2em;
@@ -106,11 +119,60 @@
 
   [data-reveal-state="shown"] .split-word__inner {
     transition:
-      opacity 0.7s var(--ease-out),
-      translate 1.1s var(--ease-out);
+      opacity calc(var(--word-duration) * 0.65) var(--ease-out),
+      translate var(--word-duration) var(--ease-out);
     transition-delay: calc(
       var(--reveal-delay, 0s) + var(--item, 0) * var(--item-step) + var(--word, 0) * var(--word-step)
     );
+  }
+
+  /* ----- Page intro (About, Menu, Contact) -----
+     Pure CSS, from the first paint, never waiting for JavaScript:
+     eyebrow → heading words → intro text. Readable within about 0.8s.
+     PageIntro marks these with data-replay, so the script replays them
+     when the intro comes back into view. */
+
+  .page-intro .eyebrow {
+    animation: motion-fade 0.55s var(--ease-out) both;
+  }
+
+  .page-intro__title .split-word__inner {
+    animation: motion-word-rise var(--word-duration) var(--ease-out) both;
+    animation-delay: calc(0.08s + var(--word) * 0.05s);
+  }
+
+  .page-intro__text {
+    animation: motion-rise var(--item-duration) var(--ease-out) 0.35s both;
+  }
+
+  /* ----- Order panel -----
+     Inside a revealed wrapper, the panel rises or scales in, its heading
+     words rise, then the supporting text and finally the button. */
+
+  [data-reveal] .order-panel__title {
+    --item: 1;
+  }
+
+  [data-reveal-state="pending"] .order-panel__text,
+  [data-reveal-state="pending"] .order-panel > .button {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+
+  [data-reveal-state="shown"] .order-panel__text {
+    transition:
+      opacity calc(var(--item-duration) * 0.9) var(--ease-out) 0.3s,
+      translate var(--item-duration) var(--ease-out) 0.3s;
+  }
+
+  /* The full list, so the button's own colour changes still transition. */
+  [data-reveal-state="shown"] .order-panel > .button {
+    transition:
+      opacity calc(var(--item-duration) * 0.9) var(--ease-out) 0.4s,
+      translate var(--item-duration) var(--ease-out) 0.4s,
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
   }
 }
 
@@ -125,5 +187,27 @@
       rotateY(calc(var(--tilt-x, 0) * var(--tilt-max, 3deg)))
       translate3d(0, var(--tilt-lift, 0px), 0);
     transition: transform 0.7s var(--ease-out);
+  }
+}
+
+/* ----- Keyframes (shared by every page) ----- */
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+@keyframes motion-word-rise {
+  from {
+    opacity: 0;
+    translate: 0 115%;
   }
 }

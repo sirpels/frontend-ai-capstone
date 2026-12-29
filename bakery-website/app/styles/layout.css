@@ -13,11 +13,8 @@
   background: var(--color-beige);
 }
 
-/* Small uppercase label above headings, with a decorative rule. */
+/* Small uppercase label above headings. */
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
   margin-bottom: 1rem;
   color: var(--color-terracotta-deep);
   font-size: 0.8125rem;
@@ -26,13 +23,6 @@
   text-transform: uppercase;
   /* If a label wraps on a narrow phone, split it evenly. */
   text-wrap: balance;
-}
-
-.eyebrow::before {
-  content: "";
-  width: 2rem;
-  height: 1px;
-  background: var(--color-terracotta);
 }
 
 /* terracotta-deep is below 4.5:1 on beige, so labels switch to cocoa there. */

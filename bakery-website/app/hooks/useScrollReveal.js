@@ -9,7 +9,8 @@ import { useLayoutEffect } from "react";
 // - [data-replay="name"]: entrances that CSS plays by itself from the first
 //   paint (the hero and page intro). Elements with the same name form one
 //   group. While the whole group is off screen, its animations are rewound
-//   to their first frame and paused; when it returns, they play again.
+//   to their first frame and paused; when it returns, they play again,
+//   without the lead-in delay the whole group shares on first load.
 //
 // So that nothing flickers or restarts while it is on screen:
 // - an element is revealed (or replayed) when it crosses the line 10% above
@@ -25,8 +26,9 @@ import { useLayoutEffect } from "react";
 //
 // The prerendered HTML shows everything, so:
 // - without JavaScript, or before hydration, all content is visible;
-// - content already on screen at load is not hidden (it replays only after
-//   it has left the screen and come back);
+// - content already on screen at load is not hidden: CSS gives it its own
+//   entrance from the first paint (see styles/motion.css), and it replays
+//   once it has left the screen and come back;
 // - with reduced motion requested, nothing is hidden or animated.
 // Two observers do all the work: no scroll listeners, and nothing runs
 // while an element stays on one side of the lines.
@@ -166,9 +168,15 @@ export default function useScrollReveal(rootRef) {
           hide: () => {
             entrances();
             restartMissed();
-            for (const animation of entrances()) {
+            // Rewound to where the group's first animation starts, so on its
+            // return the sequence plays at once, keeping its own stagger.
+            // (On phones, for example, the hero buttons wait for the text
+            // on first load, but not when they scroll back into view.)
+            const animations = [...entrances()];
+            const lead = Math.min(...animations.map((animation) => animation.effect.getTiming().delay));
+            for (const animation of animations) {
               animation.pause();
-              animation.currentTime = 0;
+              animation.currentTime = lead;
             }
           },
         });
@@ -176,6 +184,28 @@ export default function useScrollReveal(rootRef) {
     }
 
     if (units.length === 0) return undefined;
+
+    // Keyboard focus never waits for an entrance: when a link or button
+    // inside a reveal or replay group is focused from the keyboard, its
+    // block is shown and its entrance jumps to the end, so the focused
+    // element is fully visible at once. Mouse and touch are unaffected.
+    const onFocusIn = (event) => {
+      const target = event.target;
+      if (!canControl || !target.matches?.(":focus-visible")) return;
+      const host = target.closest("[data-reveal], [data-replay]");
+      const unit = host && unitOf.get(host);
+      if (!unit) return;
+      if (unit.hidden) {
+        unit.hidden = false;
+        unit.show();
+      }
+      for (const animation of host.getAnimations({ subtree: true })) {
+        if (animation.timeline !== document.timeline) continue;
+        if (animation instanceof CSSTransition) animation.finish();
+        else if (animation.effect?.getTiming().iterations !== Infinity) animation.finish();
+      }
+    };
+    root.addEventListener("focusin", onFocusIn);
 
     // Both observers only record where each element is, then apply the
     // same rule, so it does not matter which of them reports first:
@@ -219,6 +249,7 @@ export default function useScrollReveal(rootRef) {
     }
 
     return () => {
+      root.removeEventListener("focusin", onFocusIn);
       enterObserver.disconnect();
       exitObserver.disconnect();
       for (const unit of units) if (unit.hidden) unit.restore?.();
