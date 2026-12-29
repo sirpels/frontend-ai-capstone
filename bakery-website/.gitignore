@@ -2,3 +2,6 @@
 .wrangler/
 .env*
 !.env.example
+
+# Local Worker secrets (wrangler dev)
+.dev.vars*

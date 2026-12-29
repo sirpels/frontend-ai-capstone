@@ -85,30 +85,32 @@ export const pageContent = {
   contact: {
     metaTitle: "Contact | Crumb & Bloom",
     metaDescription:
-      "How to contact Crumb & Bloom and enquire about an order of bread, pastries, sweet bakes or cakes.",
+      "Send a message about Crumb & Bloom, a concept bakery website designed and built by sirpelzbuilds as a portfolio project.",
     eyebrow: "Get in touch",
     title: "Contact",
     intro:
-      "Have a question about the menu or ready to place an order? Here is how to reach us and what to include in your enquiry.",
-    details: {
-      title: "Contact details",
-      placeholder: "Placeholder: these details will be added once they are confirmed.",
-      socialTitle: "Follow us",
+      "Have a question about the menu or this project? Send a message using the form, or call or message on WhatsApp.",
+    notice: {
+      title: "A portfolio project",
+      text: "Crumb & Bloom is a concept bakery website, designed and built by sirpelzbuilds as a portfolio project. It is not an operating bakery, so it does not take or deliver orders. Messages sent from this page reach the developer.",
+      contactTitle: "Contact the developer",
+      personalNote: "This is the developer's personal number, not a bakery phone line.",
+    },
+    form: {
+      title: "Send a message",
+      lead: "Your message is sent by email to sirpelzbuilds. Fields not marked optional are required.",
     },
     enquiry: {
-      eyebrow: "Ordering",
-      title: "How to enquire about an order",
-      intro:
-        "Orders are arranged directly with the bakery. When you get in touch, it helps to include:",
+      eyebrow: "Enquiries",
+      title: "What to include in your message",
+      intro: "If you are asking about bakes from the menu, it helps to include:",
       checklist: [
-        "The bakes you would like and how many",
-        "The date you need them",
+        "The bakes you are interested in and how many",
+        "The date you have in mind",
         "Any questions about ingredients or allergens",
         "Your name and the best way to reach you",
       ],
-      followUp: "We will reply to confirm availability, pricing and timing.",
-      whatsappPlaceholder:
-        "Placeholder: WhatsApp ordering will be available here once a number is confirmed.",
+      followUp: "Replies come from sirpelzbuilds by email, or by phone if you leave a number.",
     },
   },
 };

@@ -31,3 +31,19 @@ export const navigation = [
 ];
 
 export const developerCredit = "Designed & Built by sirpelzbuilds";
+
+// The developer who designed and built this portfolio project. These are
+// sirpelzbuilds' own contact details and accounts, not the bakery's: the
+// bakery's details above stay unconfirmed (null).
+export const developer = {
+  name: "sirpelzbuilds",
+  phone: {
+    display: "+234 906 346 4922",
+    href: "tel:+2349063464922",
+  },
+  whatsappUrl: "https://wa.me/2349063464922",
+  socialLinks: [
+    { platform: "Instagram", handle: "@sirpelz_builds", url: "https://www.instagram.com/sirpelz_builds/" },
+    { platform: "X", handle: "@sirpelzbuilds", url: "https://x.com/sirpelzbuilds" },
+  ],
+};
