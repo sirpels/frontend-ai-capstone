@@ -89,16 +89,16 @@ export const pageContent = {
     eyebrow: "Get in touch",
     title: "Contact",
     intro:
-      "Have a question about the menu or this project? Send a message using the form, or call or message on WhatsApp.",
-    notice: {
-      title: "A portfolio project",
-      text: "Crumb & Bloom is a concept bakery website, designed and built by sirpelzbuilds as a portfolio project. It is not an operating bakery, so it does not take or deliver orders. Messages sent from this page reach the developer.",
-      contactTitle: "Contact the developer",
-      personalNote: "This is the developer's personal number, not a bakery phone line.",
+      "Have a question about the menu or this project? Call, message on WhatsApp or email using the details on this page.",
+    details: {
+      title: "Contact details",
     },
     form: {
       title: "Send a message",
-      lead: "Your message is sent by email to sirpelzbuilds. Fields not marked optional are required.",
+      lead: "Fields not marked optional are required.",
+      // Remove once a real email has been delivered through the form.
+      status:
+        "Email sending is not set up yet, so this form cannot deliver messages for now. In the meantime, please call, message on WhatsApp or email directly.",
     },
     enquiry: {
       eyebrow: "Enquiries",

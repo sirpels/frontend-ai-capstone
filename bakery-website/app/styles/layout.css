@@ -212,16 +212,6 @@
   margin: 0;
 }
 
-/* Unconfirmed details. Readable on light backgrounds by default
-   (cocoa-soft: 6.8:1 on cream, 4.9:1 on beige); muted beige in the footer. */
-.is-placeholder {
-  color: var(--color-cocoa-soft);
-}
-
-.site-footer .is-placeholder {
-  color: var(--color-beige-muted);
-}
-
 .site-footer__bottom {
   display: flex;
   flex-wrap: wrap;
@@ -234,49 +224,39 @@
   font-size: 0.8125rem;
 }
 
-/* The developer credit, with sirpelzbuilds' own social links under it. */
-.site-footer__credit {
+/* A value or link with an icon in front (the address, social links).
+   The icons are gold on cocoa: 6.5:1. */
+.site-footer__with-icon,
+.site-footer__social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.site-footer__with-icon .icon,
+.site-footer__social-link .icon {
+  flex: none;
+  color: var(--color-gold);
+  transition: color 0.2s ease;
+}
+
+.site-footer__social-link:hover .icon {
+  color: var(--color-cream);
+}
+
+/* Phone and WhatsApp, one under the other. */
+.site-footer__stack {
   display: grid;
   justify-items: start;
   gap: 0.25rem;
 }
 
-/* 44px targets; the negative margin lines the first icon up with the text. */
-.site-footer__social {
-  display: flex;
-  gap: 0.25rem;
-  margin: 0 0 0 -0.75rem;
-  padding: 0;
-  list-style: none;
-}
-
-/* Gold on cocoa: 6.5:1. */
-.site-footer__social a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  color: var(--color-gold);
-  transition: color 0.2s ease, background-color 0.2s ease;
-}
-
-.site-footer__social a:hover {
-  background: rgb(233 216 197 / 0.08);
-  color: var(--color-cream);
+/* A long address with no spaces still fits a narrow column. */
+.site-footer__email {
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 40rem) {
-  .site-footer__credit {
-    justify-items: end;
-    text-align: right;
-  }
-
-  .site-footer__social {
-    margin: 0 -0.75rem 0 0;
-  }
-
   .site-footer__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

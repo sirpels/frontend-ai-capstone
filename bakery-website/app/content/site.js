@@ -1,7 +1,5 @@
-// Site-wide business details for Crumb & Bloom.
-//
-// A value of `null` means the owner has not confirmed it yet. Components show
-// a clearly labelled placeholder instead of inventing a value.
+// Site-wide details for Crumb & Bloom, confirmed by the site owner
+// (sirpelzbuilds). The phone, WhatsApp and email are the owner's own.
 //
 // These fields are shaped like a future Sanity "siteSettings" document, so a
 // build-time loader can replace this file without changing the components.
@@ -10,16 +8,16 @@ export const site = {
   name: "Crumb & Bloom",
   tagline: "Artisan breads, pastries and cakes, made with care.",
   contact: {
-    address: null,
-    phone: null,
-    email: null,
-    openingHours: null,
+    // There is no physical shop: the bakery lives on screen.
+    address: "On Screen",
+    phone: { display: "+234 906 346 4922", href: "tel:+2349063464922" },
+    whatsapp: { display: "+234 906 346 4922", href: "https://wa.me/2349063464922" },
+    email: "oluwapelumiganiyu2@gmail.com",
+    openingHours: "Open 24 Hours",
   },
-  // Ordering buttons link to the Contact page until a number is configured.
-  whatsappNumber: null,
   socialLinks: [
-    { platform: "Instagram", url: null },
-    { platform: "Facebook", url: null },
+    { platform: "Instagram", handle: "@sirpelz_builds", url: "https://www.instagram.com/sirpelz_builds/" },
+    { platform: "X", handle: "@sirpelzbuilds", url: "https://x.com/sirpelzbuilds" },
   ],
 };
 
@@ -31,19 +29,3 @@ export const navigation = [
 ];
 
 export const developerCredit = "Designed & Built by sirpelzbuilds";
-
-// The developer who designed and built this portfolio project. These are
-// sirpelzbuilds' own contact details and accounts, not the bakery's: the
-// bakery's details above stay unconfirmed (null).
-export const developer = {
-  name: "sirpelzbuilds",
-  phone: {
-    display: "+234 906 346 4922",
-    href: "tel:+2349063464922",
-  },
-  whatsappUrl: "https://wa.me/2349063464922",
-  socialLinks: [
-    { platform: "Instagram", handle: "@sirpelz_builds", url: "https://www.instagram.com/sirpelz_builds/" },
-    { platform: "X", handle: "@sirpelzbuilds", url: "https://x.com/sirpelzbuilds" },
-  ],
-};

@@ -1,16 +1,10 @@
 import { Link } from "react-router";
-import { developer, developerCredit, navigation, site } from "../content/site";
-import SocialIcon from "./SocialIcon";
+import { developerCredit, navigation, site } from "../content/site";
+import Icon from "./Icon";
 import Wordmark from "./Wordmark";
 
-const PLACEHOLDER = "To be confirmed";
-
-const contactRows = [
-  { label: "Address", value: site.contact.address },
-  { label: "Phone & WhatsApp", value: site.contact.phone },
-  { label: "Email", value: site.contact.email },
-  { label: "Opening hours", value: site.contact.openingHours },
-];
+const { contact } = site;
+const NEW_TAB = <span className="visually-hidden"> (opens in a new tab)</span>;
 
 export default function SiteFooter() {
   return (
@@ -39,14 +33,34 @@ export default function SiteFooter() {
             Contact
           </h2>
           <dl className="site-footer__details">
-            {contactRows.map((row) => (
-              <div key={row.label}>
-                <dt>{row.label}</dt>
-                <dd className={row.value ? undefined : "is-placeholder"}>
-                  {row.value ?? PLACEHOLDER}
-                </dd>
-              </div>
-            ))}
+            <div>
+              <dt>Address</dt>
+              <dd className="site-footer__with-icon">
+                <Icon name="Monitor" size={18} />
+                {contact.address}
+              </dd>
+            </div>
+            <div>
+              <dt>Phone &amp; WhatsApp</dt>
+              <dd className="site-footer__stack">
+                <a href={contact.phone.href}>{contact.phone.display}</a>
+                <a href={contact.whatsapp.href} target="_blank" rel="noopener noreferrer">
+                  Message on WhatsApp{NEW_TAB}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>
+                <a className="site-footer__email" href={`mailto:${contact.email}`}>
+                  {contact.email}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>Opening hours</dt>
+              <dd>{contact.openingHours}</dd>
+            </div>
           </dl>
         </section>
 
@@ -57,13 +71,17 @@ export default function SiteFooter() {
           <ul className="site-footer__list" role="list">
             {site.socialLinks.map((social) => (
               <li key={social.platform}>
-                {social.url ? (
-                  <a href={social.url} rel="noopener noreferrer" target="_blank">
-                    {social.platform}
-                  </a>
-                ) : (
-                  <span className="is-placeholder">{social.platform}: link to be added</span>
-                )}
+                <a
+                  className="site-footer__social-link"
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`${social.handle} on ${social.platform}`}
+                >
+                  <Icon name={social.platform} size={18} />
+                  {social.platform}
+                  {NEW_TAB}
+                </a>
               </li>
             ))}
           </ul>
@@ -76,23 +94,7 @@ export default function SiteFooter() {
         <p suppressHydrationWarning>
           &copy; {new Date().getFullYear()} {site.name}
         </p>
-        {/* The developer's own accounts, not the bakery's (whose links,
-            above, are still to be added). */}
-        <div className="site-footer__credit">
-          <p>{developerCredit}</p>
-          <ul className="site-footer__social" role="list" aria-label={`${developer.name} on social media`}>
-            {developer.socialLinks.map((social) => (
-              <li key={social.platform}>
-                <a href={social.url} target="_blank" rel="noopener noreferrer" title={`${social.handle} on ${social.platform}`}>
-                  <SocialIcon platform={social.platform} />
-                  <span className="visually-hidden">
-                    {developer.name} on {social.platform} (opens in a new tab)
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <p>{developerCredit}</p>
       </div>
     </footer>
   );

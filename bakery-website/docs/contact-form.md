@@ -13,7 +13,7 @@ this repository or sent to the browser.
    the spam checks and calls the Resend API.
 3. The visitor sees "sent" only when Resend accepts the email and returns its id.
    Otherwise they get a short explanation, their message stays in the form, and
-   the developer's phone and WhatsApp are offered instead.
+   the phone, WhatsApp and email details are offered instead.
 
 Without JavaScript, the form posts normally and the Worker answers with a small
 result page.

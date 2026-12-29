@@ -18,9 +18,10 @@
 // its id. Delivery problems are logged here and shown to the visitor as a
 // short, useful message, never with provider details or secrets.
 
-import { developer } from "../app/content/site.js";
+import { site } from "../app/content/site.js";
 import { CONTACT_FIELDS, CONTACT_HONEYPOT, CONTACT_MIN_FILL_MS, validateContact } from "../app/lib/contact.js";
 
+const { contact } = site;
 const RESEND_URL = "https://api.resend.com/emails";
 const DEFAULT_FROM = "Crumb & Bloom contact form <onboarding@resend.dev>";
 const MAX_BODY_BYTES = 32 * 1024;
@@ -35,10 +36,10 @@ const MESSAGES = {
   invalid: "Please check the highlighted fields and try again.",
   rateLimited: "You have sent several messages in a short time. Please wait a minute and try again.",
   notConfigured:
-    "The contact form is not connected to an email service yet, so your message was not sent. Please call or message on WhatsApp instead.",
+    "The contact form is not connected to an email service yet, so your message was not sent. Please call, message on WhatsApp or email instead.",
   providerBusy: "The email service is busy right now, so your message was not sent. Please try again in a minute.",
   failed:
-    "Your message could not be delivered right now. Please try again later, or call or message on WhatsApp instead.",
+    "Your message could not be delivered right now. Please try again later, or call, message on WhatsApp or email instead.",
   timeout: "The email service took too long to respond, so your message may not have been sent. Please try again.",
   sent: "Thank you. Your message has been sent.",
 };
@@ -231,7 +232,7 @@ a{color:#8f5238;font-weight:600}ul{padding-left:1.25rem}</style></head>
   }${
     body.ok || errors.length
       ? ""
-      : `<p>You can also call <a href="${developer.phone.href}">${developer.phone.display}</a> or <a href="${developer.whatsappUrl}" target="_blank" rel="noopener noreferrer">send a WhatsApp message</a>.</p>`
+      : `<p>You can also call <a href="${contact.phone.href}">${contact.phone.display}</a>, <a href="${contact.whatsapp.href}" target="_blank" rel="noopener noreferrer">send a WhatsApp message</a> or email <a href="mailto:${contact.email}">${contact.email}</a>.</p>`
   }<p><a href="/contact">Back to the Contact page</a></p></main></body></html>`;
   return new Response(page, {
     status,

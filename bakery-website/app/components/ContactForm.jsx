@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { developer } from "../content/site";
+import { site } from "../content/site";
 import {
   CONTACT_ENDPOINT,
   CONTACT_FIELDS,
@@ -21,6 +21,7 @@ import {
 // - While sending, a second submit is ignored. Retrying an unchanged message
 //   reuses its id, so the email service never delivers it twice.
 
+const { contact } = site;
 const EMPTY = { name: "", email: "", phone: "", subject: "", message: "" };
 const REQUEST_TIMEOUT = 20000;
 
@@ -262,11 +263,11 @@ export default function ContactForm({ labelledBy, firstItem = 0 }) {
         {status.message && <p>{status.message}</p>}
         {status.alternatives && (
           <p>
-            You can also call <a href={developer.phone.href}>{developer.phone.display}</a> or{" "}
-            <a href={developer.whatsappUrl} target="_blank" rel="noopener noreferrer">
+            You can also call <a href={contact.phone.href}>{contact.phone.display}</a>,{" "}
+            <a href={contact.whatsapp.href} target="_blank" rel="noopener noreferrer">
               send a WhatsApp message<span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
-            .
+            </a>{" "}
+            or email <a href={`mailto:${contact.email}`}>{contact.email}</a>.
           </p>
         )}
       </div>
