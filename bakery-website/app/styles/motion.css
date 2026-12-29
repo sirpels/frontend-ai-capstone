@@ -1,8 +1,10 @@
 /* Shared motion: easing, scroll reveals, word reveals and pointer tilt.
 
    How scroll reveals work
-   useScrollReveal sets data-reveal-state on [data-reveal] elements that start
-   below the fold: "pending" (hidden, waiting) and then "shown" (in view).
+   useScrollReveal sets data-reveal-state on [data-reveal] elements:
+   "pending" (hidden, waiting) and then "shown" (in view). Elements below the
+   fold start pending, and every element goes back to pending once it is well
+   off screen, so each reveal replays when it comes back into view.
    Children marked .reveal-item, and the words of a SplitText heading, follow
    in order using --item. Without JavaScript, or with reduced motion, no state
    is set and everything is simply visible.

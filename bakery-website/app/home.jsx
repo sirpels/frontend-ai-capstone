@@ -35,6 +35,8 @@ export function meta() {
 // - reveal-item with --item: children that follow one another in order.
 // - --reveal-delay: staggers sibling groups, such as the cards.
 // - data-tilt: pointer depth effect on mouse and trackpad.
+// - data-replay: the hero's CSS entrance (text, photo) replays when it comes
+//   back into view.
 export default function Home() {
   const { hero, welcome, featured, ordering } = homeContent;
   const pageRef = useRef(null);
@@ -49,7 +51,7 @@ export default function Home() {
     <div ref={pageRef}>
       <section className="hero" aria-labelledby="hero-title">
         <div className="container hero__inner">
-          <div className="hero__content">
+          <div className="hero__content" data-replay="hero-text">
             <p className="eyebrow">{hero.eyebrow}</p>
             <h1 id="hero-title" className="hero__title">
               <span className="hero__line">
@@ -71,7 +73,7 @@ export default function Home() {
           <div className="hero__media">
             {/* The frame clips the photo and steam to the arch and takes the
                 pointer tilt. */}
-            <div className="hero__frame" ref={heroFrameRef} data-tilt>
+            <div className="hero__frame" ref={heroFrameRef} data-tilt data-replay="hero-photo">
               {/* The hero image is the largest element on first load, so it
                   is fetched eagerly and with high priority. Browsers that
                   support AVIF take the smaller AVIF file; others use WebP. */}

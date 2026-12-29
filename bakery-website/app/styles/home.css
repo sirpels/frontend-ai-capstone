@@ -567,6 +567,24 @@
     scale: 0.985;
   }
 
+  /* The stretched link (the transparent .text-link::before overlay above)
+     is hidden while the card is hidden and until 50ms after the link has
+     risen into place. While the link rises (translate), it becomes the
+     containing block of its own overlay, which shrinks to the link; when the
+     rise ends, the overlay grows back to the whole card, and browsers count
+     that resize as a layout shift (CLS) even though nothing visible moves.
+     A hidden overlay is not counted. The link itself stays clickable, and
+     once the card has settled the whole card is clickable again. The delay
+     is the link's own rise timing (motion.css: .reveal-item, translate 1s). */
+  .featured__item[data-reveal-state="pending"] .text-link::before {
+    visibility: hidden;
+  }
+
+  .featured__item[data-reveal-state="shown"] .text-link::before {
+    transition: visibility 0s linear
+      calc(var(--reveal-delay, 0s) + var(--item, 0) * var(--item-step) + 1s + 0.05s);
+  }
+
   /* ----- Ordering steps -----
      Each step's rule draws across, then its number, title and text rise in;
      the three steps follow one another. The step does not fade as a block. */

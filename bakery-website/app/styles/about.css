@@ -1,5 +1,20 @@
 /* About page. Mobile first. */
 
+/* The shared reveal system, inlined into this stylesheet at build time.
+   Importing it here rather than from about.jsx keeps it out of a shared
+   chunk, so the homepage's stylesheet, and the order of its rules, stay
+   exactly as they are. motion.css comes first, so the About rules below
+   build on it. */
+@import "./motion.css";
+
+/* Headings split into words (SplitText) keep one box per word in every
+   mode. With motion, motion.css already makes each word an inline-block;
+   doing the same without motion means a heading measures, and so wraps
+   (text-wrap: balance), exactly the same either way. */
+.about-page .split-word {
+  display: inline-block;
+}
+
 .about-banner {
   display: block;
   margin-top: clamp(2.5rem, 6vw, 3.5rem);
@@ -85,11 +100,24 @@
   width: min(100%, 28rem);
 }
 
+/* Holds the photo and its reveal cover. It clips them only when motion is
+   allowed (see Motion); otherwise the photo's own rounded corners show. */
+.about-split__frame {
+  position: relative;
+}
+
 .about-split__image {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border-radius: var(--radius-lg);
+}
+
+/* Decorative cover for the photo reveal. Hidden by default: it only appears
+   while a scroll reveal is in progress (see Motion), so without JavaScript,
+   with reduced motion, or once the reveal has finished, it is never drawn. */
+.about-split__cover {
+  display: none;
 }
 
 @media (min-width: 48rem) {
@@ -99,5 +127,345 @@
 
   .about-split__media {
     justify-self: end;
+  }
+}
+
+/* ==========================================================================
+   Motion
+   The About page's own motion, scoped to .about-page. It builds on the
+   shared reveal system in motion.css, at a slower, more patient pace than
+   the homepage: things rise gently, like proving dough, and the craft photo
+   is unveiled. Only when the visitor has not asked for reduced motion, and
+   only transform, the individual translate / scale properties and opacity
+   are animated, so the browser never has to re-layout.
+   The keyframes are defined at the end of this file with an about- prefix,
+   so they never clash with the homepage's.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-page {
+    --reveal-duration: 1.3s;
+    --item-step: 0.13s;
+    --word-step: 0.065s;
+  }
+
+  /* ----- Intro (pure CSS, from first paint, never waits for JS) -----
+     eyebrow → heading words → intro text. Readable within about 1.3s. */
+
+  .about-page .page-intro .eyebrow {
+    animation: about-fade 0.9s var(--ease-out) both;
+  }
+
+  .about-page .page-intro .eyebrow::before {
+    animation: about-draw 1.1s var(--ease-out) 0.1s both;
+  }
+
+  .about-page .page-intro .split-word__inner {
+    animation: about-word-rise 1.2s var(--ease-out) both;
+    animation-delay: calc(0.15s + var(--word) * 0.08s);
+  }
+
+  .about-page .page-intro__text {
+    animation: about-rise 1.1s var(--ease-out) 0.7s both;
+  }
+
+  /* The banner is the page's main content (LCP), so it is visible from the
+     first frame, with no fade or rise. It settles gently from a slight zoom
+     inside its rounded frame. */
+  .about-page .about-banner {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  .about-page .about-banner__image {
+    animation: about-settle 2.6s var(--ease-out) 0.05s backwards;
+  }
+
+  /* ----- Values: "rise" -----
+     Each card rises and swells slightly into place from its base, like
+     proving dough; then its terracotta rule draws across and its title and
+     text follow. Side by side, the cards follow one another. */
+
+  .about-page .pillar[data-reveal] {
+    --reveal-y: 2.5rem;
+    transform-origin: 50% 100%;
+  }
+
+  .about-page .pillar[data-reveal-state="pending"] {
+    scale: 0.96;
+  }
+
+  /* The full list, so the hover lift (transform) still transitions. */
+  .about-page .pillar[data-reveal-state="shown"] {
+    transition:
+      opacity calc(var(--reveal-duration) * 0.8) var(--ease-out) var(--reveal-delay, 0s),
+      translate var(--reveal-duration) var(--ease-out) var(--reveal-delay, 0s),
+      scale var(--reveal-duration) var(--ease-out) var(--reveal-delay, 0s),
+      transform 0.6s var(--ease-out);
+  }
+
+  .about-page .pillar::before {
+    transform-origin: left center;
+  }
+
+  .about-page .pillar[data-reveal-state="pending"]::before {
+    scale: 0 1;
+  }
+
+  .about-page .pillar[data-reveal-state="shown"]::before {
+    transition:
+      scale 1s var(--ease-out) calc(var(--reveal-delay, 0s) + 0.3s),
+      transform 0.5s var(--ease-out);
+  }
+
+  .about-page .pillar[data-reveal-state="pending"] > * {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+
+  .about-page .pillar[data-reveal-state="shown"] > * {
+    transition:
+      opacity 0.9s var(--ease-out),
+      translate 1s var(--ease-out);
+  }
+
+  .about-page .pillar[data-reveal-state="shown"] > :first-child {
+    transition-delay: calc(var(--reveal-delay, 0s) + 0.4s);
+  }
+
+  .about-page .pillar[data-reveal-state="shown"] > :last-child {
+    transition-delay: calc(var(--reveal-delay, 0s) + 0.52s);
+  }
+
+  /* ----- Craft photo: "unveil" -----
+     The box rises in while a cream cover, the colour of the page, lifts
+     upward off the photo, and the photo settles from a zoom underneath.
+     The cover exists only while a reveal is pending or running; at the end
+     it is scaled to nothing and hidden. It uses transform (supported
+     everywhere), not the newer scale property, so no browser can leave it
+     stuck over the photo.
+     The cover sits outside the frame and overlaps it by 2px on every side:
+     if both were clipped to the same rounded edge, the photo's edge pixels
+     would show through as a faint outline. Beyond the photo it is the same
+     colour as the page, so it cannot be seen. */
+
+  .about-page .about-split__media[data-reveal] {
+    --reveal-y: 2rem;
+    position: relative;
+  }
+
+  /* Clips the zoom and drift to the photo's rounded corners. */
+  .about-page .about-split__frame {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  .about-page .about-split__image {
+    scale: var(--parallax-scale, 1);
+    transition:
+      scale 2s var(--ease-out),
+      transform 0.8s var(--ease-out);
+  }
+
+  .about-page .about-split__media[data-reveal-state="pending"] .about-split__image {
+    scale: calc(var(--parallax-scale, 1) * 1.14);
+  }
+
+  .about-page .about-split__media[data-reveal-state] .about-split__cover {
+    display: block;
+    position: absolute;
+    inset: -2px;
+    background: var(--color-cream);
+    transform-origin: 50% 0;
+    pointer-events: none;
+  }
+
+  .about-page .about-split__media[data-reveal-state="shown"] .about-split__cover {
+    transform: scaleY(0);
+    visibility: hidden;
+    transition:
+      transform 1.4s var(--ease-in-out) 0.15s,
+      visibility 0s linear 1.55s;
+  }
+
+  /* ----- Closing panel -----
+     The panel scales up gently (motion.css), its heading words rise, then
+     the supporting text and finally the button. */
+
+  .about-page .page-cta .order-panel__title {
+    --item: 1;
+  }
+
+  .about-page .page-cta[data-reveal-state="shown"] .order-panel__text {
+    transition:
+      opacity 0.9s var(--ease-out) 0.45s,
+      translate 1s var(--ease-out) 0.45s;
+  }
+
+  .about-page .page-cta[data-reveal-state="shown"] .order-panel > .button {
+    transition:
+      opacity 0.9s var(--ease-out) 0.6s,
+      translate 1s var(--ease-out) 0.6s,
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .about-page .page-cta[data-reveal-state="pending"] .order-panel__text,
+  .about-page .page-cta[data-reveal-state="pending"] .order-panel > .button {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+/* Side by side, the value cards follow one another. Stacked on phones,
+   each reveals as it scrolls in, so it needs no extra delay. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  .about-page .pillar:nth-child(2) {
+    --reveal-delay: 0.14s;
+  }
+
+  .about-page .pillar:nth-child(3) {
+    --reveal-delay: 0.28s;
+  }
+}
+
+/* ----- Hover depth (mouse and trackpad only) -----
+   Value cards lift with a deeper shadow and their rule lengthens. The
+   craft photo's frame tilts towards the pointer (motion.css) while the
+   photo shifts the opposite way, so it seems to sit behind the frame.
+   Nothing here applies on touch screens. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .about-page .pillar {
+    position: relative;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  /* The deeper shadow fades in with opacity rather than animating
+     box-shadow. It has no background, so it never covers the text. */
+  .about-page .pillar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 28px 44px -24px rgb(59 37 28 / 0.4);
+    opacity: 0;
+    transition: opacity 0.6s var(--ease-out);
+    pointer-events: none;
+  }
+
+  .about-page .pillar:not([data-reveal-state])::before {
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .about-page .pillar:hover {
+    transform: translate3d(0, -6px, 0);
+  }
+
+  .about-page .pillar:hover::after {
+    opacity: 1;
+  }
+
+  .about-page .pillar:hover::before {
+    transform: scaleX(1.6);
+  }
+
+  .about-page .about-split__frame {
+    --tilt-max: 2deg;
+    --tilt-perspective: 1400px;
+  }
+
+  .about-page .about-split__frame:hover .about-split__image {
+    transform: translate3d(calc(var(--tilt-x, 0) * -12px), calc(var(--tilt-y, 0) * -12px), 0) scale(1.06);
+  }
+}
+
+/* ----- Scroll drift -----
+   CSS scroll-driven animations, run by the browser with no scroll
+   listeners. Browsers without support simply show still photos. The photos
+   are scaled up slightly so the drift never shows an edge.
+   The craft timeline is named on the frame, not view() on the photo: the
+   frame's overflow: hidden makes it a scroll container, and an anonymous
+   view() would track the still frame instead of the page. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Banner: the photo lags slightly behind as the page scrolls away. */
+    .about-page .about-banner__image {
+      scale: 1.08;
+      animation:
+        about-settle 2.6s var(--ease-out) 0.05s backwards,
+        about-drift-banner linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 100vh;
+    }
+
+    .about-page .about-split__frame {
+      view-timeline: --about-craft;
+    }
+
+    .about-page .about-split__image {
+      --parallax-scale: 1.1;
+      animation: about-drift linear both;
+      animation-timeline: --about-craft;
+      animation-range: cover;
+    }
+  }
+}
+
+/* ----- Keyframes ----- */
+
+@keyframes about-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes about-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+@keyframes about-word-rise {
+  from {
+    opacity: 0;
+    translate: 0 115%;
+  }
+}
+
+@keyframes about-draw {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes about-settle {
+  from {
+    transform: scale(1.06);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes about-drift-banner {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 3.5%;
+  }
+}
+
+@keyframes about-drift {
+  from {
+    translate: 0 -4%;
+  }
+
+  to {
+    translate: 0 4%;
   }
 }
