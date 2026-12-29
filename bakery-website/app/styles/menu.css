@@ -1,4 +1,8 @@
-/* Menu page. Mobile first. */
+/* Menu page. Mobile first. Static layout first, then a Motion section. */
+
+/* The shared reveal system, inlined into this stylesheet at build time (as
+   in about.css), so the page's motion arrives with its own styles. */
+@import "./motion.css";
 
 .menu-note {
   margin-top: 1rem;
@@ -129,11 +133,17 @@
   border-radius: var(--radius-md);
 }
 
+/* Clips the photo's zoom to its rounded frame. */
+.menu-item__media {
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 0.75rem;
+}
+
 .menu-item__image {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: 0.75rem;
 }
 
 .menu-item__body {
@@ -198,4 +208,91 @@
 
 .menu-placeholder {
   margin: 0 0 clamp(2.5rem, 6vw, 3.5rem);
+}
+
+/* ==========================================================================
+   Motion
+   Builds on the shared system in motion.css (which also animates the page
+   intro). The list stays quick to browse: entries rise only a little, and
+   each one reveals as it reaches the screen, so nothing waits on the others.
+   Only when the visitor has not asked for reduced motion; only transform,
+   the individual translate / scale properties and opacity are animated.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ----- Intro and category links (pure CSS, from the first paint) -----
+     The note follows the intro text, then the category links rise in one
+     after another. The bar itself (border and background) never moves, and
+     the links are not replayed, so the sticky bar is always ready to use. */
+
+  .menu-note {
+    animation: motion-rise var(--item-duration) var(--ease-out) 0.45s both;
+  }
+
+  .category-nav__link {
+    animation: motion-rise 0.55s var(--ease-out) backwards;
+    animation-delay: calc(0.5s + var(--item, 0) * 0.05s);
+  }
+
+  /* ----- Menu entries -----
+     Each entry rises a little while its photo settles from a zoom inside
+     its frame; then the name, description and link follow. */
+
+  .menu-section__item[data-reveal] {
+    --reveal-y: 1.25rem;
+  }
+
+  .menu-item__image {
+    transition:
+      scale 1s var(--ease-out),
+      transform 0.6s var(--ease-out);
+  }
+
+  .menu-section__item[data-reveal-state="pending"] .menu-item__image {
+    scale: 1.15;
+  }
+
+  /* ----- Placeholder note ----- */
+
+  .menu-placeholder[data-reveal] {
+    --reveal-y: 1rem;
+  }
+}
+
+/* ----- Hover (mouse and trackpad only) -----
+   An entry's border warms to terracotta, a soft shadow fades in and its
+   photo zooms gently inside the frame. The entry itself does not lift: only
+   its Enquire link is clickable. Keyboard focus on the link gives the same
+   highlight. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .menu-item {
+    position: relative;
+    transition: border-color 0.3s ease;
+  }
+
+  /* The shadow fades in with opacity rather than animating box-shadow. */
+  .menu-item::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: 0 18px 32px -20px rgb(59 37 28 / 0.35);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out);
+    pointer-events: none;
+  }
+
+  .menu-item:hover,
+  .menu-item:focus-within {
+    border-color: var(--color-terracotta);
+  }
+
+  .menu-item:hover::after,
+  .menu-item:focus-within::after {
+    opacity: 1;
+  }
+
+  .menu-item:hover .menu-item__image {
+    transform: scale(1.07);
+  }
 }

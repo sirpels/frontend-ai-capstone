@@ -5,11 +5,13 @@ import { Link } from "react-router";
 // configured, orders go through the Contact page.
 //
 // variant: "primary" | "secondary" | "gold" (buttons) or "text" (inline link)
-export default function OrderLink({ variant = "primary", children = "Place an order" }) {
-  const className = variant === "text" ? "text-link" : `button button--${variant}`;
+// className and style are added to the link (for example to reveal it in
+// sequence; see styles/motion.css).
+export default function OrderLink({ variant = "primary", children = "Place an order", className, style }) {
+  const base = variant === "text" ? "text-link" : `button button--${variant}`;
 
   return (
-    <Link className={className} to="/contact">
+    <Link className={className ? `${base} ${className}` : base} style={style} to="/contact">
       {children}
     </Link>
   );

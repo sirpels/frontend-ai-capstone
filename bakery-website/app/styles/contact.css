@@ -1,4 +1,8 @@
-/* Contact page. Mobile first. */
+/* Contact page. Mobile first. Static layout first, then a Motion section. */
+
+/* The shared reveal system, inlined into this stylesheet at build time (as
+   in about.css), so the page's motion arrives with its own styles. */
+@import "./motion.css";
 
 .contact {
   padding-bottom: var(--section-space);
@@ -124,4 +128,36 @@
 
 .contact-enquiry__link {
   margin-top: 1.5rem;
+}
+
+/* ==========================================================================
+   Motion
+   Builds on the shared system in motion.css (which also animates the page
+   intro). Subtle and in reading order: the details card rises in and its
+   rows follow one after another; the enquiry guidance follows the same way,
+   its checklist bullets settling in with their lines. Only when the visitor
+   has not asked for reduced motion.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-card[data-reveal] {
+    --reveal-y: 1.5rem;
+  }
+
+  /* The checklist bullets grow in with their line. */
+  [data-reveal-state="pending"] .checklist li::before {
+    scale: 0;
+  }
+
+  [data-reveal-state="shown"] .checklist li::before {
+    transition: scale 0.5s var(--ease-out);
+    transition-delay: calc(var(--reveal-delay, 0s) + var(--item, 0) * var(--item-step) + 0.1s);
+  }
+}
+
+/* Side by side, the enquiry guidance follows the card. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  .contact-enquiry {
+    --reveal-delay: 0.12s;
+  }
 }
