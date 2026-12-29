@@ -1,5 +1,6 @@
 import { Link } from "react-router";
-import { developerCredit, navigation, site } from "../content/site";
+import { developer, developerCredit, navigation, site } from "../content/site";
+import SocialIcon from "./SocialIcon";
 import Wordmark from "./Wordmark";
 
 const PLACEHOLDER = "To be confirmed";
@@ -75,7 +76,23 @@ export default function SiteFooter() {
         <p suppressHydrationWarning>
           &copy; {new Date().getFullYear()} {site.name}
         </p>
-        <p>{developerCredit}</p>
+        {/* The developer's own accounts, not the bakery's (whose links,
+            above, are still to be added). */}
+        <div className="site-footer__credit">
+          <p>{developerCredit}</p>
+          <ul className="site-footer__social" role="list" aria-label={`${developer.name} on social media`}>
+            {developer.socialLinks.map((social) => (
+              <li key={social.platform}>
+                <a href={social.url} target="_blank" rel="noopener noreferrer" title={`${social.handle} on ${social.platform}`}>
+                  <SocialIcon platform={social.platform} />
+                  <span className="visually-hidden">
+                    {developer.name} on {social.platform} (opens in a new tab)
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );
