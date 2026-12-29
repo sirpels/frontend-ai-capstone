@@ -23,6 +23,11 @@
 }
 
 :root {
+  /* The design is light only. Declaring it stops browsers that darken
+     pages automatically (for example Chrome's auto dark theme on Android)
+     from recolouring the cream background a dark yellowish brown. */
+  color-scheme: only light;
+
   /* Brand palette */
   --color-cream: #fff8ef;
   --color-cocoa: #3b251c;
